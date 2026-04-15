@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnSpace — Your Personal Knowledge Hub</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c8f564">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LearnSpace">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300&family=DM+Mono:wght@400;500&family=Epilogue:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --surface: #161618;
+    --surface2: #1e1e22;
+    --border: #2a2a30;
+    --accent: #c8f564;
+    --accent2: #64c8f5;
+    --accent3: #f564a8;
+    --text: #e8e8ec;
+    --muted: #6b6b7a;
+    --warning: #f5c064;
+    --success: #64f5a8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Epilogue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR — always a hidden drawer, opened via hamburger */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 40px rgba(0,0,0,0.6);
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-text {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav { padding: 16px 12px; flex: 1; }
+  .nav-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'DM Mono', monospace;
+    padding: 0 12px;
+    margin: 16px 0 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(200,245,100,0.1); color: var(--accent); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .badge {
+    margin-left: auto;
+    background: var(--accent3);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 20px;
+    font-family: 'DM Mono', monospace;
+  }
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .streak-card {
+    background: linear-gradient(135deg,rgba(200,245,100,0.08),rgba(100,200,245,0.05));
+    border: 1px solid rgba(200,245,100,0.2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .streak-num {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .streak-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* MAIN */
+  .main { margin-left: 0; flex: 1; display: flex; flex-direction: column; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(14,14,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 50;
+  }
+  .page-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Epilogue', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #0e0e0f; }
+  .btn-primary:hover { background: #d4f97a; transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: rgba(245,100,168,0.15); color: var(--accent3); border: 1px solid rgba(245,100,168,0.3); }
+  .btn-danger:hover { background: rgba(245,100,168,0.25); }
+
+  .content { padding: 32px; flex: 1; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* DASHBOARD */
+  .greeting { margin-bottom: 32px; }
+  .greeting h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.2;
+  }
+  .greeting h1 span { color: var(--accent); font-style: italic; }
+  .greeting p { color: var(--muted); margin-top: 6px; font-size: 14px; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-color, var(--accent));
+  }
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--card-color, var(--accent));
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-icon { position: absolute; top: 16px; right: 16px; font-size: 22px; opacity: 0.4; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .card-body { padding: 20px 24px; }
+
+  /* NOTES */
+  .notes-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Epilogue', sans-serif;
+    font-size: 14px;
+    flex: 1;
+    min-width: 200px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  .tag-filter { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--surface2);
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: 'DM Mono', monospace;
+  }
+  .tag:hover, .tag.active { border-color: var(--accent); color: var(--accent); background: rgba(200,245,100,0.08); }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap: 16px;
+  }
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .note-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .note-color-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 12px 12px 0 0; }
+  .note-title { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500; margin-bottom: 8px; line-height: 1.3; }
+  .note-preview {
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .note-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .note-date { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .note-tags { display: flex; gap: 4px; }
+  .note-tag { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: rgba(200,245,100,0.1); color: var(--accent); font-family: 'DM Mono', monospace; }
+  .note-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .note-actions button {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; transition: all 0.15s; font-family: 'Epilogue', sans-serif;
+  }
+  .note-actions button:hover { color: var(--text); border-color: var(--text); }
+  .note-actions button.del:hover { color: var(--accent3); border-color: var(--accent3); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    width: 100%; max-width: 640px; max-height: 85vh;
+    display: flex; flex-direction: column;
+    transform: translateY(16px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    padding: 24px 24px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .modal-title { font-family: 'Fraunces', serif; font-size: 20px; flex: 1; }
+  .modal-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label {
+    display: block; font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; font-family: 'DM Mono', monospace;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; color: var(--text);
+    font-family: 'Epilogue', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--muted); }
+  .form-textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+  .form-select { appearance: none; cursor: pointer; }
+
+  .color-options { display: flex; gap: 8px; margin-top: 4px; }
+  .color-opt {
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: border-color 0.15s, transform 0.15s;
+  }
+  .color-opt:hover, .color-opt.selected { border-color: var(--text); transform: scale(1.15); }
+
+  /* REMINDERS */
+  .reminders-list { display: flex; flex-direction: column; gap: 12px; }
+  .reminder-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; display: flex; align-items: flex-start; gap: 16px; transition: all 0.2s;
+  }
+  .reminder-item.done { opacity: 0.45; }
+  .reminder-check {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border);
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; margin-top: 1px;
+  }
+  .reminder-check:hover { border-color: var(--accent); }
+  .reminder-check.checked { background: var(--accent); border-color: var(--accent); color: #000; font-size: 12px; }
+  .reminder-info { flex: 1; }
+  .reminder-title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .reminder-desc { font-size: 13px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+  .reminder-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+  .reminder-time { display: flex; align-items: center; gap: 5px; color: var(--accent2); font-family: 'DM Mono', monospace; }
+  .priority-badge { padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .priority-high { background: rgba(245,100,168,0.15); color: var(--accent3); }
+  .priority-medium { background: rgba(245,192,100,0.15); color: var(--warning); }
+  .priority-low { background: rgba(100,245,168,0.15); color: var(--success); }
+  .reminder-actions { display: flex; gap: 6px; }
+
+  /* LEARNING */
+  .learning-topics { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; }
+  .topic-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; position: relative; overflow: hidden; cursor: pointer; transition: all 0.2s;
+  }
+  .topic-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+  .topic-card::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--topic-color, rgba(200,245,100,0.08)); transition: transform 0.3s;
+  }
+  .topic-card:hover::before { transform: scale(1.3); }
+  .topic-icon { font-size: 32px; margin-bottom: 12px; }
+  .topic-name { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; margin-bottom: 6px; }
+  .topic-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--topic-accent, var(--accent)); transition: width 0.5s ease; }
+  .progress-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed; top: 20px; right: 20px; z-index: 500;
+    display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  }
+  .toast {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px;
+    max-width: 340px; pointer-events: all; animation: toastIn 0.3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.removing { animation: toastOut 0.3s ease forwards; }
+  @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes toastOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+  .toast-icon { font-size: 20px; }
+  .toast-body { flex: 1; }
+  .toast-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .toast-msg { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .toast-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0; line-height: 1; }
+  .toast-close:hover { color: var(--text); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 60px 24px; color: var(--muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* QUICK CAPTURE */
+  .quick-capture {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 24px; display: flex; gap: 12px; align-items: center;
+  }
+  .quick-capture input {
+    flex: 1; background: none; border: none; color: var(--text);
+    font-family: 'Epilogue', sans-serif; font-size: 15px; outline: none;
+  }
+  .quick-capture input::placeholder { color: var(--muted); }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 32px; }
+  .settings-title { font-family: 'Fraunces', serif; font-size: 18px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .setting-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .setting-info p { font-size: 12px; color: var(--muted); }
+  .toggle { width: 44px; height: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle-knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+  .toggle.on .toggle-knob { transform: translateX(20px); background: #0e0e0f; }
+
+  .name-display {
+    font-family: 'Fraunces', serif; font-size: 22px; color: var(--accent);
+    font-style: italic; cursor: pointer; border-bottom: 1px dashed rgba(200,245,100,0.4); padding-bottom: 2px;
+  }
+  .name-input-wrap { display: flex; align-items: center; gap: 10px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0)   scale(1); }
+  }
+  @keyframes statIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0   rgba(200,245,100,0.18); }
+    50%       { box-shadow: 0 0 0 10px rgba(200,245,100,0); }
+  }
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(-14px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes checkPop {
+    0%   { transform: scale(0.3); }
+    70%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  @keyframes numPop {
+    0%   { transform: translateY(6px); opacity: 0; }
+    60%  { transform: translateY(-3px); opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes progressIn {
+    from { transform: scaleX(0); transform-origin: left; }
+    to   { transform: scaleX(1); transform-origin: left; }
+  }
+
+  /* Page slide-up on navigate */
+  .page.active { animation: pageIn 0.32s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* Stat cards stagger */
+  .stat-card {
+    animation: statIn 0.4s cubic-bezier(0.22,1,0.36,1) both;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+  .stat-card:nth-child(1) { animation-delay: 0.05s; }
+  .stat-card:nth-child(2) { animation-delay: 0.10s; }
+  .stat-card:nth-child(3) { animation-delay: 0.15s; }
+  .stat-card:nth-child(4) { animation-delay: 0.20s; }
+
+  /* Stat value pop when value changes */
+  .stat-value { transition: color 0.2s; }
+  .stat-value.pop { animation: numPop 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  /* Streak pulse */
+  .streak-card { animation: pulseGlow 3s ease-in-out infinite; }
+
+  /* Sidebar nav items slide in when drawer opens */
+  .sidebar.open .nav-item {
+    animation: fadeLeft 0.3s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .sidebar.open .nav-item:nth-child(1) { animation-delay: 0.04s; }
+  .sidebar.open .nav-item:nth-child(2) { animation-delay: 0.08s; }
+  .sidebar.open .nav-item:nth-child(3) { animation-delay: 0.12s; }
+  .sidebar.open .nav-item:nth-child(4) { animation-delay: 0.16s; }
+  .sidebar.open .nav-item:nth-child(5) { animation-delay: 0.20s; }
+  .sidebar.open .nav-label { animation: fadeLeft 0.3s ease both; }
+
+  /* Reminder check pop */
+  .reminder-check.checked { animation: checkPop 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  /* Progress fill animate from left */
+  .progress-fill { animation: progressIn 0.7s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* Bottom nav active bounce */
+  .bot-nav-btn.active .bot-nav-icon { animation: numPop 0.35s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+  /* Dashboard cards stagger */
+  .dashboard-grid .card {
+    animation: cardIn 0.4s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .dashboard-grid .card:nth-child(1) { animation-delay: 0.22s; }
+  .dashboard-grid .card:nth-child(2) { animation-delay: 0.30s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* Hamburger — always visible */
+  .hamburger {
+    display: flex;
+    width: 38px; height: 38px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    align-items: center; justify-content: center;
+    cursor: pointer; flex-direction: column; gap: 5px; padding: 10px;
+    flex-shrink: 0; transition: border-color 0.15s;
+  }
+  .hamburger:hover { border-color: var(--accent); }
+  .hamburger span { display: block; width: 100%; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.25s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Sidebar overlay */
+  .sidebar-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(2px);
+    z-index: 99; opacity: 0; transition: opacity 0.3s;
+  }
+  .sidebar-overlay.visible { display: block; }
+  .sidebar-overlay.open { opacity: 1; }
+
+  /* Bottom nav — small screens only */
+  .bottom-nav { display: none; }
+
+  /* SPEED DIAL FAB */
+  #action-btn { display: none !important; }
+
+  .fab-backdrop {
+    position: fixed; inset: 0; z-index: 96;
+    display: none;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(3px);
+  }
+  .fab-backdrop.visible { display: block; }
+
+  .fab-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 97;
+    display: flex; flex-direction: column; align-items: flex-end;
+  }
+  @media (max-width: 680px) {
+    .fab-container { bottom: calc(72px + env(safe-area-inset-bottom)); right: 16px; }
+  }
+
+  .fab-items {
+    display: flex; flex-direction: column; align-items: flex-end;
+    gap: 12px; margin-bottom: 14px;
+    pointer-events: none;
+  }
+
+  .fab-item {
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0;
+    transform: translateY(28px) rotate(-70deg) scale(0.5);
+    transform-origin: right bottom;
+    transition: opacity 0.28s ease, transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  .fab-items.open .fab-item {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+    pointer-events: all;
+  }
+  .fab-items.open .fab-item:nth-child(3) { transition-delay: 0.04s; }
+  .fab-items.open .fab-item:nth-child(2) { transition-delay: 0.09s; }
+  .fab-items.open .fab-item:nth-child(1) { transition-delay: 0.14s; }
+
+  .fab-item-btn {
+    width: 50px; height: 50px;
+    border-radius: 14px; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+    transition: transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab-item-btn:active { transform: scale(0.88); }
+
+  .fab-item-label {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    white-space: nowrap; color: var(--text);
+    font-family: 'DM Mono', monospace;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    letter-spacing: 0.3px;
+  }
+
+  .fab-main {
+    width: 56px; height: 56px;
+    background: var(--accent); color: #0e0e0f;
+    border: none; border-radius: 16px;
+    font-size: 28px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(200,245,100,0.5);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    position: relative; z-index: 2;
+  }
+  .fab-main.open {
+    transform: rotate(45deg);
+    background: var(--accent3);
+    box-shadow: 0 4px 24px rgba(245,100,168,0.5);
+  }
+  .fab-main:active { transform: scale(0.9); }
+  .fab-main.open:active { transform: rotate(45deg) scale(0.9); }
+
+  /* Direct action FAB (Notes / Reminders / Learning pages) */
+  @keyframes fabDirectIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.85); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+  .fab-direct {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 97;
+    display: none;
+    align-items: center; gap: 9px;
+    padding: 0 22px 0 18px;
+    height: 54px;
+    border: none; border-radius: 16px;
+    font-size: 14px; font-weight: 700;
+    font-family: 'Epilogue', sans-serif;
+    cursor: pointer; white-space: nowrap;
+    color: #0e0e0f;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fab-direct.visible {
+    display: flex;
+    animation: fabDirectIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  .fab-direct:hover  { transform: translateY(-3px); }
+  .fab-direct:active { transform: scale(0.91); }
+  .fab-direct-icon { font-size: 20px; line-height: 1; }
+  @media (max-width: 680px) {
+    .fab-direct { bottom: calc(72px + env(safe-area-inset-bottom)); right: 16px; }
+  }
+
+  /* Bottom nav styles */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(22,22,24,0.97); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+    z-index: 98; justify-content: space-around; align-items: center;
+  }
+  .bot-nav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 18px; border-radius: 12px; cursor: pointer; color: var(--muted);
+    transition: all 0.15s; position: relative; -webkit-tap-highlight-color: transparent;
+  }
+  .bot-nav-btn:active { transform: scale(0.88); }
+  .bot-nav-btn.active { color: var(--accent); }
+  .bot-nav-btn.active::before {
+    content: ''; position: absolute; top: -1px; left: 50%;
+    transform: translateX(-50%); width: 28px; height: 2px;
+    background: var(--accent); border-radius: 0 0 4px 4px;
+  }
+  .bot-nav-icon { font-size: 22px; line-height: 1; }
+  .bot-nav-label { font-size: 10px; font-weight: 600; font-family: 'DM Mono', monospace; letter-spacing: 0.3px; }
+  .bot-nav-badge {
+    position: absolute; top: 2px; right: 8px;
+    background: var(--accent3); color: #000; font-size: 9px; font-weight: 700;
+    padding: 1px 5px; border-radius: 20px; font-family: 'DM Mono', monospace;
+  }
+
+  /* ── CHECKLISTS ── */
+  .checklist-type-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.8px; font-family: 'DM Mono', monospace; margin-bottom: 10px;
+  }
+  .type-safety        { background: rgba(245,192,100,0.15); color: var(--warning); }
+  .type-quality       { background: rgba(200,245,100,0.12); color: var(--accent); }
+  .type-environmental { background: rgba(100,245,168,0.12); color: var(--success); }
+  .type-process       { background: rgba(100,200,245,0.12); color: var(--accent2); }
+  .type-custom        { background: rgba(168,100,245,0.12); color: #a864f5; }
+
+  .checklists-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 16px; }
+  .checklist-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .checklist-card:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+  .cl-card-header { padding: 18px 20px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .cl-title { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500; margin-bottom: 6px; }
+  .cl-meta { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .cl-progress-wrap { padding: 0 20px 12px; }
+  .cl-items { border-top: 1px solid var(--border); max-height: 240px; overflow-y: auto; }
+  .cl-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 20px; border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .cl-item:hover { background: var(--surface2); }
+  .cl-item-check {
+    width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--border);
+    flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 11px;
+  }
+  .cl-item-check.done { background: var(--accent); border-color: var(--accent); color: #000; }
+  .cl-item-text { font-size: 13px; line-height: 1.5; flex: 1; }
+  .cl-item-text.done { text-decoration: line-through; color: var(--muted); }
+  .cl-add-row { padding: 10px 20px 14px; display: flex; gap: 8px; }
+  .cl-add-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; color: var(--text);
+    font-family: 'Epilogue', sans-serif; font-size: 13px; outline: none; transition: border-color 0.15s;
+  }
+  .cl-add-input:focus { border-color: var(--accent); }
+  .cl-add-input::placeholder { color: var(--muted); }
+  .cl-card-footer {
+    padding: 10px 20px 14px; border-top: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center;
+  }
+
+  /* ── NC LOG ── */
+  .nc-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+  .nc-filter-btn {
+    padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); cursor: pointer;
+    font-size: 11px; font-weight: 700; font-family: 'DM Mono', monospace;
+    transition: all 0.15s; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .nc-filter-btn:hover { color: var(--text); border-color: var(--text); }
+  .nc-filter-btn.active { border-color: var(--warning); color: var(--warning); background: rgba(245,192,100,0.08); }
+  .nc-list { display: flex; flex-direction: column; gap: 12px; }
+  .nc-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .nc-item.sev-major       { border-left-color: var(--accent3); }
+  .nc-item.sev-minor       { border-left-color: var(--warning); }
+  .nc-item.sev-observation { border-left-color: var(--accent2); }
+  .nc-item.sev-ofi         { border-left-color: var(--success); }
+  .nc-item.status-closed   { opacity: 0.5; }
+  .nc-item-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .nc-finding { font-weight: 600; font-size: 15px; flex: 1; line-height: 1.4; min-width: 200px; }
+  .nc-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .nc-sev-badge, .nc-status-badge {
+    padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px; font-family: 'DM Mono', monospace; white-space: nowrap;
+  }
+  .sev-badge-major       { background: rgba(245,100,168,0.15); color: var(--accent3); }
+  .sev-badge-minor       { background: rgba(245,192,100,0.15); color: var(--warning); }
+  .sev-badge-observation { background: rgba(100,200,245,0.15); color: var(--accent2); }
+  .sev-badge-ofi         { background: rgba(100,245,168,0.15); color: var(--success); }
+  .status-badge-open        { background: rgba(245,100,168,0.12); color: var(--accent3); }
+  .status-badge-in-progress { background: rgba(245,192,100,0.12); color: var(--warning); }
+  .status-badge-closed      { background: rgba(100,245,168,0.12); color: var(--success); }
+  .nc-detail { font-size: 13px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+  .nc-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+  .nc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ── AUDIT TIP CARD ── */
+  .tip-card {
+    background: linear-gradient(135deg, rgba(200,245,100,0.06), rgba(100,200,245,0.04));
+    border: 1px solid rgba(200,245,100,0.18); border-radius: 14px; overflow: hidden;
+  }
+  .tip-cat { font-size: 10px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 8px; }
+  .tip-text { font-size: 14px; line-height: 1.7; color: var(--text); font-style: italic; }
+  .tip-nav { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .tip-counter { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; flex: 1; }
+
+  /* RESPONSIVE */
+  @media (max-width: 680px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .content { padding: 16px 16px 90px; }
+    .topbar { padding: 14px 16px; }
+    .bottom-nav { display: flex; }
+    #action-btn { display: none !important; }
+    .notes-grid { grid-template-columns: 1fr; }
+    .learning-topics { grid-template-columns: 1fr; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .checklists-grid { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 681px) {
+    .stats-grid { grid-template-columns: repeat(4,1fr); }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <div class="logo-text">LearnSpace</div>
+      <div class="logo-sub">Knowledge Hub</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">Menu</div>
+      <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="navigate('notes')"><span class="nav-icon">📝</span> Notes</div>
+      <div class="nav-item" onclick="navigate('reminders')"><span class="nav-icon">🔔</span> Reminders<span class="badge" id="reminder-badge" style="display:none">0</span></div>
+      <div class="nav-item" onclick="navigate('learning')"><span class="nav-icon">🎓</span> Learning</div>
+      <div class="nav-label">Field Audit</div>
+      <div class="nav-item" onclick="navigate('checklists')"><span class="nav-icon">☑️</span> Checklists</div>
+      <div class="nav-item" onclick="navigate('nclog')"><span class="nav-icon">⚠️</span> NC Log<span class="badge" id="nc-badge" style="display:none">0</span></div>
+      <div class="nav-label">System</div>
+      <div class="nav-item" onclick="navigate('settings')"><span class="nav-icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="streak-card">
+        <div class="streak-num" id="streak-count">1</div>
+        <div class="streak-label">day streak 🔥</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="page-title" id="page-title">Dashboard</div>
+      <button class="btn btn-primary" id="action-btn" onclick="handleActionBtn()">+ New Note</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="greeting">
+          <h1>Good <span id="time-greeting">morning</span>, <span class="name-display" id="user-name-display" onclick="editName()" title="Click to edit">Friend</span> ✦</h1>
+          <p id="today-date"></p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" style="--card-color:var(--accent)"><div class="stat-icon">📝</div><div class="stat-value" id="stat-notes">0</div><div class="stat-label">Total Notes</div></div>
+          <div class="stat-card" style="--card-color:var(--accent3)"><div class="stat-icon">🔔</div><div class="stat-value" id="stat-reminders">0</div><div class="stat-label">Active Reminders</div></div>
+          <div class="stat-card" style="--card-color:var(--accent2)"><div class="stat-icon">🎓</div><div class="stat-value" id="stat-topics">0</div><div class="stat-label">Topics Learning</div></div>
+          <div class="stat-card" style="--card-color:var(--warning)"><div class="stat-icon">⚠️</div><div class="stat-value" id="stat-nc">0</div><div class="stat-label">Open NCs</div></div>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📝 Recent Notes</div><button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="navigate('notes')">View All</button></div>
+            <div class="card-body" id="recent-notes-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">🔔 Upcoming Reminders</div><button class="btn btn-ghost" style="padding:6px 12px;font-size:12px" onclick="navigate('reminders')">View All</button></div>
+            <div class="card-body" id="upcoming-reminders-list"></div>
+          </div>
+          <div class="card tip-card" style="grid-column:1/-1">
+            <div class="card-header"><div class="card-title">💡 Auditor Tip of the Day</div></div>
+            <div class="card-body" id="audit-tip-body">
+              <div class="tip-cat" id="tip-cat"></div>
+              <div class="tip-text" id="tip-text"></div>
+              <div class="tip-nav">
+                <span class="tip-counter" id="tip-counter"></span>
+                <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px" onclick="prevTip()">← Prev</button>
+                <button class="btn btn-ghost" style="padding:6px 14px;font-size:12px" onclick="nextTip()">Next →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div class="page" id="page-notes">
+        <div class="quick-capture">
+          <span>✏️</span>
+          <input type="text" placeholder="Quick capture — write a thought and press Enter..." id="quick-note-input" onkeydown="handleQuickNote(event)">
+        </div>
+        <div class="notes-toolbar">
+          <input type="text" class="search-input" placeholder="🔍 Search notes..." id="note-search" oninput="renderNotes()">
+          <div class="tag-filter" id="tag-filter"><div class="tag active" onclick="filterByTag('',this)">All</div></div>
+        </div>
+        <div class="notes-grid" id="notes-grid"></div>
+      </div>
+
+      <!-- REMINDERS -->
+      <div class="page" id="page-reminders">
+        <div class="reminders-list" id="reminders-list"></div>
+      </div>
+
+      <!-- LEARNING -->
+      <div class="page" id="page-learning">
+        <div class="learning-topics" id="learning-topics"></div>
+      </div>
+
+      <!-- CHECKLISTS -->
+      <div class="page" id="page-checklists">
+        <div style="margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <select class="form-select form-input" id="cl-filter-type" style="width:160px;flex-shrink:0" onchange="renderChecklists()">
+            <option value="">All Types</option>
+            <option value="safety">Safety</option>
+            <option value="quality">Quality</option>
+            <option value="environmental">Environmental</option>
+            <option value="process">Process</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div class="checklists-grid" id="checklists-grid"></div>
+      </div>
+
+      <!-- NC LOG -->
+      <div class="page" id="page-nclog">
+        <div class="nc-toolbar">
+          <button class="nc-filter-btn active" onclick="filterNc('all',this)">All</button>
+          <button class="nc-filter-btn" onclick="filterNc('open',this)">Open</button>
+          <button class="nc-filter-btn" onclick="filterNc('in-progress',this)">In Progress</button>
+          <button class="nc-filter-btn" onclick="filterNc('closed',this)">Closed</button>
+          <button class="nc-filter-btn" onclick="filterNc('major',this)" style="margin-left:auto">Major</button>
+          <button class="nc-filter-btn" onclick="filterNc('minor',this)">Minor</button>
+          <button class="nc-filter-btn" onclick="filterNc('observation',this)">Observation</button>
+          <button class="nc-filter-btn" onclick="filterNc('ofi',this)">OFI</button>
+        </div>
+        <div class="nc-list" id="nc-list"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="settings-section">
+          <div class="settings-title">🙋 Profile</div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Your Name</h4><p>Personalizes your dashboard greeting</p></div>
+            <div class="name-input-wrap"><input type="text" class="form-input" id="settings-name" placeholder="Enter your name" style="width:180px" oninput="updateName(this.value)"></div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">🔔 Notifications</div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Browser Notifications</h4><p>Get notified for upcoming reminders</p></div>
+            <div class="toggle" id="notif-toggle" onclick="toggleNotifications()"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Daily Learning Reminder</h4><p>Remind me to study every day</p></div>
+            <div class="toggle on" id="daily-toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-title">🗑️ Data</div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Clear All Notes</h4><p>Permanently delete all your notes</p></div>
+            <button class="btn btn-danger" onclick="clearData('notes')">Clear Notes</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Clear All Reminders</h4><p>Remove all reminders</p></div>
+            <button class="btn btn-danger" onclick="clearData('reminders')">Clear Reminders</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Clear All Checklists</h4><p>Remove all audit checklists</p></div>
+            <button class="btn btn-danger" onclick="clearData('checklists')">Clear Checklists</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h4>Clear NC Log</h4><p>Remove all non-conformance records</p></div>
+            <button class="btn btn-danger" onclick="clearData('ncItems')">Clear NC Log</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- NOTE MODAL -->
+<div class="modal-overlay" id="note-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="note-modal-title">New Note</div>
+      <button class="btn btn-ghost" style="padding:6px 10px" onclick="closeModal('note-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title</label><input type="text" class="form-input" id="note-title" placeholder="Give your note a title..."></div>
+      <div class="form-group"><label class="form-label">Content</label><textarea class="form-textarea" id="note-content" placeholder="Write your thoughts, learnings, ideas..." style="min-height:180px"></textarea></div>
+      <div class="form-group"><label class="form-label">Tags (comma separated)</label><input type="text" class="form-input" id="note-tags" placeholder="e.g. study, ideas, math"></div>
+      <div class="form-group">
+        <label class="form-label">Color</label>
+        <div class="color-options">
+          <div class="color-opt selected" style="background:#c8f564" data-color="#c8f564" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#64c8f5" data-color="#64c8f5" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#f564a8" data-color="#f564a8" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#f5c064" data-color="#f5c064" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#a864f5" data-color="#a864f5" onclick="selectColor(this)"></div>
+          <div class="color-opt" style="background:#64f5a8" data-color="#64f5a8" onclick="selectColor(this)"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('note-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- REMINDER MODAL -->
+<div class="modal-overlay" id="reminder-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Reminder</div>
+      <button class="btn btn-ghost" style="padding:6px 10px" onclick="closeModal('reminder-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Title</label><input type="text" class="form-input" id="rem-title" placeholder="What do you need to remember?"></div>
+      <div class="form-group"><label class="form-label">Description (optional)</label><textarea class="form-textarea" id="rem-desc" placeholder="Details..." style="min-height:80px"></textarea></div>
+      <div class="form-group"><label class="form-label">Date & Time</label><input type="datetime-local" class="form-input" id="rem-datetime"></div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-select form-input" id="rem-priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('reminder-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveReminder()">Set Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPIC MODAL -->
+<div class="modal-overlay" id="topic-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Learning Topic</div>
+      <button class="btn btn-ghost" style="padding:6px 10px" onclick="closeModal('topic-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Topic Name</label><input type="text" class="form-input" id="topic-name" placeholder="e.g. Python, Guitar, Physics..."></div>
+      <div class="form-group"><label class="form-label">Description</label><input type="text" class="form-input" id="topic-desc" placeholder="What are you learning?"></div>
+      <div class="form-group"><label class="form-label">Emoji Icon</label><input type="text" class="form-input" id="topic-icon" placeholder="🎯" maxlength="2"></div>
+      <div class="form-group"><label class="form-label">Progress (0–100%)</label><input type="number" class="form-input" id="topic-progress" placeholder="0" min="0" max="100" value="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('topic-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTopic()">Add Topic</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST MODAL -->
+<div class="modal-overlay" id="checklist-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">New Audit Checklist</div>
+      <button class="btn btn-ghost" style="padding:6px 10px" onclick="closeModal('checklist-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Checklist Name</label><input type="text" class="form-input" id="cl-name" placeholder="e.g. Safety Walkthrough, ISO 9001 Clause 8..."></div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select form-input" id="cl-type">
+          <option value="quality">Quality</option>
+          <option value="safety">Safety</option>
+          <option value="environmental">Environmental</option>
+          <option value="process">Process</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Items (one per line)</label>
+        <textarea class="form-textarea" id="cl-items-input" placeholder="Verify documented procedures are available&#10;Check records are complete and legible&#10;Confirm corrective actions are implemented&#10;..." style="min-height:160px"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('checklist-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveChecklist()">Create Checklist</button>
+    </div>
+  </div>
+</div>
+
+<!-- NC LOG MODAL -->
+<div class="modal-overlay" id="nc-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Log Non-Conformance / Finding</div>
+      <button class="btn btn-ghost" style="padding:6px 10px" onclick="closeModal('nc-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Finding / Observation</label><textarea class="form-textarea" id="nc-finding" placeholder="Describe what was found or observed..." style="min-height:90px"></textarea></div>
+      <div class="form-group"><label class="form-label">Requirement / Standard Reference</label><input type="text" class="form-input" id="nc-standard" placeholder="e.g. ISO 9001:2015 Cl. 8.4, OSHA 1910.132..."></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label class="form-label">Severity</label>
+          <select class="form-select form-input" id="nc-severity">
+            <option value="major">Major NC</option>
+            <option value="minor" selected>Minor NC</option>
+            <option value="observation">Observation</option>
+            <option value="ofi">OFI</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-select form-input" id="nc-status">
+            <option value="open" selected>Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group"><label class="form-label">Area / Location</label><input type="text" class="form-input" id="nc-location" placeholder="e.g. Warehouse, Lab, Line 3..."></div>
+        <div class="form-group"><label class="form-label">Due Date</label><input type="date" class="form-input" id="nc-due"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Corrective Action (if known)</label><textarea class="form-textarea" id="nc-corrective" placeholder="What corrective action has been or will be taken?" style="min-height:70px"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('nc-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNcItem()">Log Finding</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAME MODAL -->
+<div class="modal-overlay" id="name-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header"><div class="modal-title">What's your name?</div></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Your Name</label><input type="text" class="form-input" id="name-input" placeholder="Enter your name..."></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="saveName()">Save</button></div>
+  </div>
+</div>
+
+<!-- Sidebar overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bot-nav-btn active" id="bot-dashboard" onclick="navigate('dashboard')"><div class="bot-nav-icon">🏠</div><div class="bot-nav-label">Home</div></div>
+  <div class="bot-nav-btn" id="bot-notes" onclick="navigate('notes')"><div class="bot-nav-icon">📝</div><div class="bot-nav-label">Notes</div></div>
+  <div class="bot-nav-btn" id="bot-reminders" onclick="navigate('reminders')"><div class="bot-nav-icon">🔔</div><div class="bot-nav-label">Remind</div><span class="bot-nav-badge" id="bot-badge" style="display:none">0</span></div>
+  <div class="bot-nav-btn" id="bot-learning" onclick="navigate('learning')"><div class="bot-nav-icon">🎓</div><div class="bot-nav-label">Learn</div></div>
+  <div class="bot-nav-btn" id="bot-settings" onclick="navigate('settings')"><div class="bot-nav-icon">⚙️</div><div class="bot-nav-label">Settings</div></div>
+</nav>
+
+<!-- Speed Dial FAB -->
+<div class="fab-backdrop" id="fab-backdrop" onclick="closeFabMenu()"></div>
+<div class="fab-container" id="fab-container">
+  <div class="fab-items" id="fab-items">
+    <div class="fab-item">
+      <span class="fab-item-label">Study Topic</span>
+      <button class="fab-item-btn" style="background:var(--accent2);color:#0e0e0f" onclick="fabAction('learning')" title="Track a learning topic">🎓</button>
+    </div>
+    <div class="fab-item">
+      <span class="fab-item-label">Follow-up Reminder</span>
+      <button class="fab-item-btn" style="background:var(--accent3);color:#0e0e0f" onclick="fabAction('reminder')" title="Set a reminder or deadline">🔔</button>
+    </div>
+    <div class="fab-item">
+      <span class="fab-item-label">Field Note</span>
+      <button class="fab-item-btn" style="background:var(--accent);color:#0e0e0f" onclick="fabAction('note')" title="Capture a field observation">📋</button>
+    </div>
+  </div>
+  <button class="fab-main" id="fab-main" onclick="toggleFabMenu()">+</button>
+</div>
+<button class="fab-direct" id="fab-direct"></button>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+let state = {
+  name: '', notes: [], reminders: [], topics: [], checklists: [], ncItems: [],
+  completedToday: 0, streak: 1, currentPage: 'dashboard',
+  editingNoteId: null, selectedColor: '#c8f564', activeTag: '', notificationsEnabled: false,
+  tipIndex: 0, ncFilter: 'all',
+};
+
+const FA_TIPS = [
+  { tip: "Always seek objective evidence — facts, records, or direct observations — before raising a finding.", cat: "Evidence" },
+  { tip: "A Major Non-Conformance means a systematic failure or the total absence of a required element.", cat: "NC Classification" },
+  { tip: "Minor NCs are isolated lapses. Multiple minors in the same area can escalate to a major finding.", cat: "NC Classification" },
+  { tip: "An Observation or OFI (Opportunity for Improvement) is a potential risk — not yet a non-conformance.", cat: "NC Classification" },
+  { tip: "ISO 9001:2015 uses risk-based thinking. Look for how the organization identifies and manages risk (Cl. 6.1).", cat: "ISO 9001" },
+  { tip: "Clause 4.1 requires understanding the organization's internal and external context (SWOT/PESTLE).", cat: "ISO 9001" },
+  { tip: "During interviews, ask open-ended questions: 'Walk me through how you handle X.'", cat: "Interview Technique" },
+  { tip: "Trace documents both forward (process → output) and backward (output → source record) to verify the audit trail.", cat: "Technique" },
+  { tip: "Physical walkthroughs of the work area are as important as document reviews — always go to the gemba.", cat: "Field Audit" },
+  { tip: "Auditors must be independent — never audit processes where you have direct responsibility.", cat: "Professionalism" },
+  { tip: "CAPA: Corrective Action addresses the root cause of a known issue. Preventive Action stops potential issues.", cat: "CAPA" },
+  { tip: "Always cite the specific standard clause or requirement when raising a non-conformance.", cat: "Reporting" },
+  { tip: "ISO 45001:2018 replaced OHSAS 18001 as the global OHS management system standard.", cat: "Standards" },
+  { tip: "The opening meeting confirms scope, criteria, methodology, and confidentiality with the auditee.", cat: "Audit Process" },
+  { tip: "The closing meeting summarizes all findings. Give the auditee the chance to clarify before the report.", cat: "Audit Process" },
+  { tip: "Sample size follows risk — higher-risk processes warrant larger, more thorough samples.", cat: "Technique" },
+  { tip: "A finding without objective evidence is just an opinion. Always cite your source (doc ref, interviewee, photo).", cat: "Evidence" },
+  { tip: "ISO 14001 focuses on environmental management — look at aspects, impacts, legal compliance, and objectives.", cat: "ISO 14001" },
+  { tip: "Process audits follow the workflow end-to-end. System audits check management system elements across the org.", cat: "Audit Types" },
+  { tip: "Keep a clean audit trail: note who you spoke to, what documents you reviewed, and exactly what you observed.", cat: "Documentation" },
+  { tip: "Root Cause Analysis tools: 5 Whys, Fishbone (Ishikawa), Fault Tree Analysis. Don't accept surface-level causes.", cat: "CAPA" },
+  { tip: "Audit criteria are the policies, procedures, or requirements against which you compare evidence.", cat: "Fundamentals" },
+  { tip: "Audit scope defines the boundary — which departments, processes, sites, and time periods are included.", cat: "Fundamentals" },
+  { tip: "During a closing meeting, present findings factually and professionally — you audit processes, not people.", cat: "Professionalism" },
+];
+
+function loadState() {
+  const saved = localStorage.getItem('learnspace_v2');
+  if (saved) { try { state = { ...state, ...JSON.parse(saved) }; } catch(e) {} }
+}
+function saveState() { localStorage.setItem('learnspace_v2', JSON.stringify(state)); }
+
+function init() {
+  loadState();
+  updateGreeting();
+  renderAll();
+  checkReminders();
+  setInterval(checkReminders, 60000);
+  document.getElementById('settings-name').value = state.name;
+  document.getElementById('streak-count').textContent = state.streak;
+  const dt = new Date(); dt.setHours(dt.getHours() + 1);
+  document.getElementById('rem-datetime').value = dt.toISOString().slice(0,16);
+  if (!state.name) setTimeout(() => openModal('name-modal'), 500);
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function renderAll() {
+  renderStats(); renderNotes(); renderReminders(); renderTopics();
+  renderChecklists(); renderNcLog(); renderDashboardRecent();
+  updateBadge(); updateNcBadge(); renderTip();
+  document.getElementById('user-name-display').textContent = state.name || 'Friend';
+}
+
+// ── SIDEBAR ──
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const hamburger = document.getElementById('hamburger');
+  if (sidebar.classList.contains('open')) {
+    closeSidebar();
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('visible');
+    requestAnimationFrame(() => overlay.classList.add('open'));
+    hamburger.classList.add('open');
+  }
+}
+function closeSidebar() {
+  const overlay = document.getElementById('sidebar-overlay');
+  document.getElementById('sidebar').classList.remove('open');
+  overlay.classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  setTimeout(() => overlay.classList.remove('visible'), 300);
+}
+
+// ── NAVIGATION ──
+function navigate(page) {
+  state.currentPage = page;
+  closeSidebar();
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.toLowerCase().includes(page.substring(0,4))) n.classList.add('active');
+  });
+  document.querySelectorAll('.bot-nav-btn').forEach(b => b.classList.remove('active'));
+  const botBtn = document.getElementById('bot-' + page);
+  if (botBtn) botBtn.classList.add('active');
+
+  const titles = { dashboard:'Dashboard', notes:'My Notes', reminders:'Reminders', learning:'Learning Tracker', checklists:'Audit Checklists', nclog:'NC Log', settings:'Settings' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+
+  // FAB: speed dial on dashboard, direct button on section pages
+  const fabContainer = document.getElementById('fab-container');
+  const fabDirect = document.getElementById('fab-direct');
+  const directCfg = {
+    notes:      { label:'Add Note',        icon:'📋', bg:'var(--accent)',  shadow:'rgba(200,245,100,0.5)', fn: openNoteModal },
+    reminders:  { label:'Add Reminder',    icon:'🔔', bg:'var(--accent3)', shadow:'rgba(245,100,168,0.5)', fn: () => { const d=new Date();d.setHours(d.getHours()+1);document.getElementById('rem-datetime').value=d.toISOString().slice(0,16);openModal('reminder-modal'); } },
+    learning:   { label:'Add Topic',       icon:'🎓', bg:'var(--accent2)', shadow:'rgba(100,200,245,0.5)', fn: () => openModal('topic-modal') },
+    checklists: { label:'New Checklist',   icon:'☑️', bg:'var(--accent)',  shadow:'rgba(200,245,100,0.5)', fn: () => openModal('checklist-modal') },
+    nclog:      { label:'Log Finding',     icon:'⚠️', bg:'var(--warning)', shadow:'rgba(245,192,100,0.5)', fn: () => openModal('nc-modal') },
+  };
+  closeFabMenu();
+  fabDirect.classList.remove('visible');
+  if (page === 'dashboard') {
+    fabContainer.style.display = '';
+  } else if (directCfg[page]) {
+    fabContainer.style.display = 'none';
+    const cfg = directCfg[page];
+    fabDirect.innerHTML = `<span class="fab-direct-icon">${cfg.icon}</span>${cfg.label}`;
+    fabDirect.style.background = cfg.bg;
+    fabDirect.style.boxShadow = `0 4px 24px ${cfg.shadow}`;
+    fabDirect.onclick = cfg.fn;
+    void fabDirect.offsetWidth; // restart animation
+    fabDirect.classList.add('visible');
+  } else {
+    fabContainer.style.display = 'none';
+  }
+}
+
+function handleActionBtn() {
+  const page = state.currentPage;
+  if (page === 'dashboard' || page === 'notes') openNoteModal();
+  else if (page === 'reminders') openModal('reminder-modal');
+  else if (page === 'learning') openModal('topic-modal');
+}
+
+// ── GREETING ──
+function updateGreeting() {
+  const h = new Date().getHours();
+  document.getElementById('time-greeting').textContent = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
+
+// ── NAME ──
+function editName() { openModal('name-modal'); document.getElementById('name-input').value = state.name; }
+function saveName() {
+  const val = document.getElementById('name-input').value.trim();
+  if (val) {
+    state.name = val;
+    document.getElementById('user-name-display').textContent = val;
+    document.getElementById('settings-name').value = val;
+    saveState();
+    showToast('👋', 'Welcome!', `Hi ${val}, let's get learning!`);
+  }
+  closeModal('name-modal');
+}
+function updateName(val) {
+  state.name = val;
+  document.getElementById('user-name-display').textContent = val || 'Friend';
+  saveState();
+}
+
+// ── STATS ──
+function animateNumber(el, target) {
+  const prev = parseInt(el.textContent) || 0;
+  if (prev === target) return;
+  const dur = 500, start = performance.now();
+  el.classList.remove('pop');
+  void el.offsetWidth; // force reflow to restart animation
+  el.classList.add('pop');
+  function tick(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(prev + (target - prev) * eased);
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(tick);
+}
+function renderStats() {
+  animateNumber(document.getElementById('stat-notes'), state.notes.length);
+  animateNumber(document.getElementById('stat-reminders'), state.reminders.filter(r => !r.done).length);
+  animateNumber(document.getElementById('stat-topics'), state.topics.length);
+  animateNumber(document.getElementById('stat-nc'), (state.ncItems||[]).filter(n => n.status !== 'closed').length);
+  animateNumber(document.getElementById('streak-count'), state.streak);
+}
+
+// ── NOTES ──
+function openNoteModal(id = null) {
+  state.editingNoteId = id;
+  document.getElementById('note-modal-title').textContent = id ? 'Edit Note' : 'New Note';
+  if (id) {
+    const note = state.notes.find(n => n.id === id);
+    document.getElementById('note-title').value = note.title;
+    document.getElementById('note-content').value = note.content;
+    document.getElementById('note-tags').value = note.tags.join(', ');
+    state.selectedColor = note.color || '#c8f564';
+    document.querySelectorAll('.color-opt').forEach(o => o.classList.toggle('selected', o.dataset.color === note.color));
+  } else {
+    document.getElementById('note-title').value = '';
+    document.getElementById('note-content').value = '';
+    document.getElementById('note-tags').value = '';
+    state.selectedColor = '#c8f564';
+    document.querySelectorAll('.color-opt').forEach((o,i) => o.classList.toggle('selected', i===0));
+  }
+  openModal('note-modal');
+}
+
+function saveNote() {
+  const title = document.getElementById('note-title').value.trim();
+  const content = document.getElementById('note-content').value.trim();
+  if (!title && !content) { showToast('⚠️', 'Missing Info', 'Please add a title or content.'); return; }
+  const tags = document.getElementById('note-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+  const now = new Date().toISOString();
+  if (state.editingNoteId) {
+    const idx = state.notes.findIndex(n => n.id === state.editingNoteId);
+    state.notes[idx] = { ...state.notes[idx], title: title || 'Untitled', content, tags, color: state.selectedColor, updatedAt: now };
+    showToast('✏️', 'Note Updated', 'Your changes have been saved.');
+  } else {
+    state.notes.unshift({ id: Date.now().toString(), title: title || 'Untitled', content, tags, color: state.selectedColor, createdAt: now, updatedAt: now });
+    showToast('📝', 'Note Saved!', `"${title || 'Untitled'}" has been added.`);
+  }
+  saveState(); renderAll(); closeModal('note-modal');
+}
+
+function deleteNote(id) {
+  if (!confirm('Delete this note? This cannot be undone.')) return;
+  state.notes = state.notes.filter(n => n.id !== id);
+  saveState(); renderAll();
+  showToast('🗑️', 'Note Deleted', 'The note has been removed.');
+}
+
+function handleQuickNote(e) {
+  if (e.key === 'Enter') {
+    const val = e.target.value.trim();
+    if (!val) return;
+    state.notes.unshift({ id: Date.now().toString(), title: val, content: '', tags: ['quick'], color: '#c8f564', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+    saveState(); renderAll(); e.target.value = '';
+    showToast('⚡', 'Quick Note Saved!', `"${val}" captured.`);
+  }
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedColor = el.dataset.color;
+}
+
+function filterByTag(tag, el) {
+  state.activeTag = tag;
+  document.querySelectorAll('.tag-filter .tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderNotes();
+}
+
+function renderNotes() {
+  const grid = document.getElementById('notes-grid');
+  const search = document.getElementById('note-search')?.value.toLowerCase() || '';
+  let notes = state.notes;
+  if (state.activeTag) notes = notes.filter(n => n.tags.includes(state.activeTag));
+  if (search) notes = notes.filter(n => n.title.toLowerCase().includes(search) || n.content.toLowerCase().includes(search));
+
+  const allTags = [...new Set(state.notes.flatMap(n => n.tags))];
+  const tf = document.getElementById('tag-filter');
+  tf.innerHTML = `<div class="tag ${!state.activeTag ? 'active' : ''}" onclick="filterByTag('',this)">All</div>`;
+  allTags.forEach(tag => {
+    const t = document.createElement('div');
+    t.className = `tag ${state.activeTag === tag ? 'active' : ''}`;
+    t.textContent = tag;
+    t.onclick = function() { filterByTag(tag, this); };
+    tf.appendChild(t);
+  });
+
+  if (!notes.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📭</div><h3>No notes found</h3><p>Start writing something!</p></div>`;
+    return;
+  }
+  grid.innerHTML = notes.map((n,i) => `
+    <div class="note-card" style="animation:cardIn 0.38s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${i*0.05}s">
+      <div class="note-color-bar" style="background:${n.color||'#c8f564'}"></div>
+      <div class="note-title">${escHtml(n.title)}</div>
+      ${n.content ? `<div class="note-preview">${escHtml(n.content)}</div>` : ''}
+      <div class="note-footer">
+        <div class="note-date">${formatDate(n.updatedAt)}</div>
+        <div class="note-tags">${n.tags.map(t=>`<span class="note-tag">${escHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div class="note-actions">
+        <button onclick="openNoteModal('${n.id}')">✏️ Edit</button>
+        <button class="del" onclick="deleteNote('${n.id}')">🗑️ Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── REMINDERS ──
+function saveReminder() {
+  const title = document.getElementById('rem-title').value.trim();
+  const desc = document.getElementById('rem-desc').value.trim();
+  const datetime = document.getElementById('rem-datetime').value;
+  const priority = document.getElementById('rem-priority').value;
+  if (!title) { showToast('⚠️', 'Missing Title', 'Please enter a reminder title.'); return; }
+  if (!datetime) { showToast('⚠️', 'Missing Date', 'Please pick a date and time.'); return; }
+  state.reminders.unshift({ id: Date.now().toString(), title, desc, datetime, priority, done: false, createdAt: new Date().toISOString() });
+  saveState(); renderAll(); closeModal('reminder-modal');
+  showToast('🔔', 'Reminder Set!', `"${title}" — ${formatDateTime(datetime)}`);
+  document.getElementById('rem-title').value = '';
+  document.getElementById('rem-desc').value = '';
+}
+
+function toggleReminder(id) {
+  const rem = state.reminders.find(r => r.id === id);
+  if (!rem) return;
+  rem.done = !rem.done;
+  if (rem.done) state.completedToday++;
+  saveState(); renderAll();
+  if (rem.done) showToast('✅', 'Done!', `"${rem.title}" marked complete.`);
+}
+
+function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return;
+  state.reminders = state.reminders.filter(r => r.id !== id);
+  saveState(); renderAll();
+}
+
+function renderReminders() {
+  const list = document.getElementById('reminders-list');
+  const sorted = [...state.reminders].sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return new Date(a.datetime) - new Date(b.datetime);
+  });
+  if (!sorted.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📅</div><h3>No Reminders</h3><p>Add one to stay on track!</p></div>`;
+    return;
+  }
+  list.innerHTML = sorted.map((r,i) => `
+    <div class="reminder-item ${r.done?'done':''}" style="animation:cardIn 0.38s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${i*0.05}s">
+      <div class="reminder-check ${r.done?'checked':''}" onclick="toggleReminder('${r.id}')">${r.done?'✓':''}</div>
+      <div class="reminder-info">
+        <div class="reminder-title">${escHtml(r.title)}</div>
+        ${r.desc?`<div class="reminder-desc">${escHtml(r.desc)}</div>`:''}
+        <div class="reminder-meta">
+          <span class="reminder-time">🕐 ${formatDateTime(r.datetime)}</span>
+          <span class="priority-badge priority-${r.priority}">${r.priority}</span>
+        </div>
+      </div>
+      <div class="reminder-actions">
+        <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deleteReminder('${r.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkReminders() {
+  const now = new Date();
+  state.reminders.forEach(r => {
+    if (r.done || r.notified) return;
+    const dt = new Date(r.datetime);
+    const diff = dt - now;
+    if (diff > 0 && diff < 60000) {
+      r.notified = true; saveState();
+      showToast('🔔', 'Reminder!', r.title);
+      if (state.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted')
+        new Notification('LearnSpace Reminder', { body: r.title });
+    }
+  });
+  updateBadge();
+}
+
+function updateBadge() {
+  const active = state.reminders.filter(r => !r.done).length;
+  const badge = document.getElementById('reminder-badge');
+  badge.textContent = active; badge.style.display = active ? '' : 'none';
+  const botBadge = document.getElementById('bot-badge');
+  botBadge.textContent = active; botBadge.style.display = active ? '' : 'none';
+}
+
+// ── LEARNING ──
+function saveTopic() {
+  const name = document.getElementById('topic-name').value.trim();
+  const desc = document.getElementById('topic-desc').value.trim();
+  const icon = document.getElementById('topic-icon').value.trim() || '📚';
+  const progress = parseInt(document.getElementById('topic-progress').value) || 0;
+  if (!name) { showToast('⚠️', 'Missing Name', 'Please enter a topic name.'); return; }
+  const colors = ['rgba(200,245,100,0.08)','rgba(100,200,245,0.08)','rgba(245,100,168,0.08)','rgba(168,100,245,0.08)','rgba(245,192,100,0.08)'];
+  const accents = ['#c8f564','#64c8f5','#f564a8','#a864f5','#f5c064'];
+  const idx = state.topics.length % colors.length;
+  state.topics.push({ id: Date.now().toString(), name, desc, icon, progress: Math.min(100,Math.max(0,progress)), color: colors[idx], accent: accents[idx] });
+  saveState(); renderAll(); closeModal('topic-modal');
+  showToast('🎓', 'Topic Added!', `Started tracking "${name}".`);
+  document.getElementById('topic-name').value = '';
+  document.getElementById('topic-desc').value = '';
+  document.getElementById('topic-icon').value = '';
+  document.getElementById('topic-progress').value = '0';
+}
+
+function deleteTopic(id) {
+  if (!confirm('Remove this topic?')) return;
+  state.topics = state.topics.filter(t => t.id !== id);
+  saveState(); renderAll();
+}
+
+function updateProgress(id) {
+  const val = prompt('Enter new progress (0-100):');
+  if (val === null) return;
+  const num = parseInt(val);
+  if (isNaN(num)) return;
+  const t = state.topics.find(t => t.id === id);
+  if (!t) return;
+  t.progress = Math.min(100, Math.max(0, num));
+  saveState(); renderTopics();
+  showToast('📊', 'Progress Updated!', `${t.name} is now ${t.progress}% complete.`);
+}
+
+function renderTopics() {
+  const el = document.getElementById('learning-topics');
+  if (!state.topics.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🎓</div><h3>No Topics Yet</h3><p>Add your first learning topic!</p></div>`;
+    return;
+  }
+  el.innerHTML = state.topics.map((t,i) => `
+    <div class="topic-card" style="--topic-color:${t.color};--topic-accent:${t.accent};animation:cardIn 0.4s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${i*0.06}s">
+      <div class="topic-icon">${t.icon}</div>
+      <div class="topic-name">${escHtml(t.name)}</div>
+      <div class="topic-desc">${escHtml(t.desc)}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${t.progress}%;background:${t.accent}"></div></div>
+      <div class="progress-label">${t.progress}% complete</div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="updateProgress('${t.id}')">Update Progress</button>
+        <button class="btn btn-danger" style="font-size:11px;padding:5px 10px" onclick="deleteTopic('${t.id}')">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── DASHBOARD RECENT ──
+function renderDashboardRecent() {
+  const notes = document.getElementById('recent-notes-list');
+  const recent = state.notes.slice(0,3);
+  notes.innerHTML = recent.length ? recent.map((n,i) => `
+    <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;animation:fadeLeft 0.35s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${0.28+i*0.07}s" onclick="navigate('notes')">
+      <div style="font-weight:600;font-size:14px;margin-bottom:2px">${escHtml(n.title)}</div>
+      <div style="font-size:12px;color:var(--muted)">${formatDate(n.updatedAt)}</div>
+    </div>`).join('') : `<div class="empty-state" style="padding:20px"><div class="icon">📭</div><p>No notes yet.</p></div>`;
+
+  const rems = document.getElementById('upcoming-reminders-list');
+  const upcoming = state.reminders.filter(r => !r.done).slice(0,3);
+  rems.innerHTML = upcoming.length ? upcoming.map((r,i) => `
+    <div style="padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;animation:fadeLeft 0.35s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${0.28+i*0.07}s" onclick="navigate('reminders')">
+      <div style="font-weight:600;font-size:14px;margin-bottom:2px">${escHtml(r.title)}</div>
+      <div style="font-size:12px;color:var(--accent2)">${formatDateTime(r.datetime)}</div>
+    </div>`).join('') : `<div class="empty-state" style="padding:20px"><div class="icon">📭</div><p>No upcoming reminders.</p></div>`;
+}
+
+// ── SETTINGS ──
+function toggleNotifications() {
+  if (!state.notificationsEnabled) {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          state.notificationsEnabled = true;
+          document.getElementById('notif-toggle').classList.add('on');
+          saveState();
+          showToast('🔔', 'Notifications On', 'You will be notified for reminders.');
+        }
+      });
+    }
+  } else {
+    state.notificationsEnabled = false;
+    document.getElementById('notif-toggle').classList.remove('on');
+    saveState();
+  }
+}
+
+function clearData(type) {
+  if (!confirm(`Clear all ${type}? This cannot be undone.`)) return;
+  state[type] = [];
+  saveState(); renderAll();
+  showToast('🗑️', 'Cleared', `All ${type} have been removed.`);
+}
+
+// ── MODALS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ── TOAST ──
+function showToast(icon, title, msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `
+    <div class="toast-icon">${icon}</div>
+    <div class="toast-body"><div class="toast-title">${escHtml(title)}</div><div class="toast-msg">${escHtml(msg)}</div></div>
+    <button class="toast-close" onclick="removeToast(this.parentElement)">✕</button>`;
+  container.appendChild(toast);
+  setTimeout(() => removeToast(toast), 4000);
+}
+function removeToast(el) { el.classList.add('removing'); setTimeout(() => el.remove(), 300); }
+
+// ── HELPERS ──
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatDate(iso) { if (!iso) return ''; return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function formatDateTime(iso) { if (!iso) return ''; return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }
+
+// ── AUDIT TIPS ──
+function renderTip() {
+  const t = FA_TIPS[state.tipIndex];
+  document.getElementById('tip-cat').textContent = t.cat;
+  document.getElementById('tip-text').textContent = '"' + t.tip + '"';
+  document.getElementById('tip-counter').textContent = (state.tipIndex + 1) + ' / ' + FA_TIPS.length;
+}
+function nextTip() { state.tipIndex = (state.tipIndex + 1) % FA_TIPS.length; saveState(); renderTip(); }
+function prevTip() { state.tipIndex = (state.tipIndex - 1 + FA_TIPS.length) % FA_TIPS.length; saveState(); renderTip(); }
+
+// ── CHECKLISTS ──
+function saveChecklist() {
+  const name = document.getElementById('cl-name').value.trim();
+  const type = document.getElementById('cl-type').value;
+  const raw  = document.getElementById('cl-items-input').value;
+  if (!name) { showToast('⚠️', 'Missing Name', 'Give your checklist a name.'); return; }
+  const items = raw.split('\n').map(t => t.trim()).filter(Boolean).map(text => ({ id: Date.now() + Math.random(), text, checked: false }));
+  state.checklists.unshift({ id: Date.now().toString(), name, type, items, createdAt: new Date().toISOString() });
+  saveState(); renderChecklists(); closeModal('checklist-modal');
+  document.getElementById('cl-name').value = '';
+  document.getElementById('cl-items-input').value = '';
+  showToast('☑️', 'Checklist Created!', `"${name}" with ${items.length} item${items.length!==1?'s':''}.`);
+}
+
+function toggleClItem(clId, itemId) {
+  const cl = state.checklists.find(c => c.id === clId);
+  if (!cl) return;
+  const item = cl.items.find(i => i.id === itemId);
+  if (item) item.checked = !item.checked;
+  saveState(); renderChecklists();
+}
+
+function addClItem(clId) {
+  const input = document.getElementById('cl-add-' + clId);
+  const text = input.value.trim();
+  if (!text) return;
+  const cl = state.checklists.find(c => c.id === clId);
+  if (!cl) return;
+  cl.items.push({ id: Date.now() + Math.random(), text, checked: false });
+  saveState(); renderChecklists();
+}
+
+function deleteChecklist(id) {
+  if (!confirm('Delete this checklist?')) return;
+  state.checklists = state.checklists.filter(c => c.id !== id);
+  saveState(); renderChecklists();
+}
+
+function resetChecklist(id) {
+  const cl = state.checklists.find(c => c.id === id);
+  if (!cl) return;
+  cl.items.forEach(i => i.checked = false);
+  saveState(); renderChecklists();
+  showToast('🔄', 'Checklist Reset', `"${cl.name}" is ready for a new audit.`);
+}
+
+function renderChecklists() {
+  const grid = document.getElementById('checklists-grid');
+  if (!grid) return;
+  const typeFilter = document.getElementById('cl-filter-type')?.value || '';
+  let cls = state.checklists || [];
+  if (typeFilter) cls = cls.filter(c => c.type === typeFilter);
+  if (!cls.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">☑️</div><h3>No Checklists Yet</h3><p>Create your first audit checklist using the button below.</p></div>`;
+    return;
+  }
+  const typeLabels = { safety:'Safety', quality:'Quality', environmental:'Environmental', process:'Process', custom:'Custom' };
+  grid.innerHTML = cls.map((cl, i) => {
+    const done = cl.items.filter(it => it.checked).length;
+    const total = cl.items.length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    return `<div class="checklist-card" style="animation:cardIn 0.38s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${i*0.05}s">
+      <div class="cl-card-header">
+        <div>
+          <div class="checklist-type-badge type-${cl.type}">${typeLabels[cl.type]||cl.type}</div>
+          <div class="cl-title">${escHtml(cl.name)}</div>
+          <div class="cl-meta">${done}/${total} items · ${pct}% complete</div>
+        </div>
+      </div>
+      <div class="cl-progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+      </div>
+      <div class="cl-items">
+        ${cl.items.map(it => `
+          <div class="cl-item" onclick="toggleClItem('${cl.id}',${it.id})">
+            <div class="cl-item-check ${it.checked?'done':''}">${it.checked?'✓':''}</div>
+            <div class="cl-item-text ${it.checked?'done':''}">${escHtml(it.text)}</div>
+          </div>`).join('')}
+      </div>
+      <div class="cl-add-row">
+        <input class="cl-add-input" id="cl-add-${cl.id}" placeholder="Add item..." onkeydown="if(event.key==='Enter'){addClItem('${cl.id}');this.value=''}">
+        <button class="btn btn-ghost" style="padding:7px 12px;font-size:12px" onclick="addClItem('${cl.id}')">+</button>
+      </div>
+      <div class="cl-card-footer">
+        <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="resetChecklist('${cl.id}')">🔄 Reset</button>
+        <button class="btn btn-danger" style="font-size:11px;padding:5px 10px;margin-left:auto" onclick="deleteChecklist('${cl.id}')">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── NC LOG ──
+function saveNcItem() {
+  const finding = document.getElementById('nc-finding').value.trim();
+  if (!finding) { showToast('⚠️', 'Missing Finding', 'Describe the finding or observation.'); return; }
+  const nc = {
+    id: Date.now().toString(),
+    finding,
+    standard:   document.getElementById('nc-standard').value.trim(),
+    severity:   document.getElementById('nc-severity').value,
+    status:     document.getElementById('nc-status').value,
+    location:   document.getElementById('nc-location').value.trim(),
+    due:        document.getElementById('nc-due').value,
+    corrective: document.getElementById('nc-corrective').value.trim(),
+    createdAt:  new Date().toISOString(),
+  };
+  if (!state.ncItems) state.ncItems = [];
+  state.ncItems.unshift(nc);
+  saveState(); renderAll(); closeModal('nc-modal');
+  document.getElementById('nc-finding').value = '';
+  document.getElementById('nc-standard').value = '';
+  document.getElementById('nc-corrective').value = '';
+  const sevLabels = { major:'Major NC', minor:'Minor NC', observation:'Observation', ofi:'OFI' };
+  showToast('⚠️', 'Finding Logged!', `${sevLabels[nc.severity]} — ${finding.slice(0,50)}${finding.length>50?'…':''}`);
+}
+
+function updateNcStatus(id, status) {
+  const nc = (state.ncItems||[]).find(n => n.id === id);
+  if (!nc) return;
+  nc.status = status;
+  saveState(); renderNcLog(); renderStats();
+  updateNcBadge();
+}
+
+function deleteNcItem(id) {
+  if (!confirm('Delete this finding?')) return;
+  state.ncItems = (state.ncItems||[]).filter(n => n.id !== id);
+  saveState(); renderNcLog(); renderStats(); updateNcBadge();
+}
+
+function filterNc(filter, el) {
+  state.ncFilter = filter;
+  document.querySelectorAll('.nc-filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderNcLog();
+}
+
+function updateNcBadge() {
+  const open = (state.ncItems||[]).filter(n => n.status !== 'closed').length;
+  const badge = document.getElementById('nc-badge');
+  if (badge) { badge.textContent = open; badge.style.display = open ? '' : 'none'; }
+}
+
+function renderNcLog() {
+  const list = document.getElementById('nc-list');
+  if (!list) return;
+  let items = [...(state.ncItems||[])];
+  const f = state.ncFilter || 'all';
+  if (['open','in-progress','closed'].includes(f)) items = items.filter(n => n.status === f);
+  else if (['major','minor','observation','ofi'].includes(f)) items = items.filter(n => n.severity === f);
+  if (!items.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">✅</div><h3>${(state.ncItems||[]).length ? 'No matches' : 'No Findings Logged'}</h3><p>${(state.ncItems||[]).length ? 'Try a different filter.' : 'Use the button below to log a non-conformance, observation, or OFI.'}</p></div>`;
+    return;
+  }
+  const sevLabel = { major:'Major NC', minor:'Minor NC', observation:'Observation', ofi:'OFI' };
+  const statusLabel = { open:'Open', 'in-progress':'In Progress', closed:'Closed' };
+  list.innerHTML = items.map((nc, i) => `
+    <div class="nc-item sev-${nc.severity} status-${nc.status}" style="animation:cardIn 0.38s cubic-bezier(0.22,1,0.36,1) both;animation-delay:${i*0.05}s">
+      <div class="nc-item-top">
+        <div class="nc-finding">${escHtml(nc.finding)}</div>
+        <div class="nc-badges">
+          <span class="nc-sev-badge sev-badge-${nc.severity}">${sevLabel[nc.severity]}</span>
+          <span class="nc-status-badge status-badge-${nc.status}">${statusLabel[nc.status]}</span>
+        </div>
+      </div>
+      ${nc.standard ? `<div class="nc-detail">📋 ${escHtml(nc.standard)}</div>` : ''}
+      ${nc.corrective ? `<div class="nc-detail">🔧 ${escHtml(nc.corrective)}</div>` : ''}
+      <div class="nc-meta">
+        ${nc.location ? `<span>📍 ${escHtml(nc.location)}</span>` : ''}
+        ${nc.due ? `<span>📅 Due ${formatDate(nc.due)}</span>` : ''}
+        <span>🕐 ${formatDate(nc.createdAt)}</span>
+      </div>
+      <div class="nc-actions">
+        ${nc.status!=='open'      ? `<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="updateNcStatus('${nc.id}','open')">Mark Open</button>` : ''}
+        ${nc.status!=='in-progress'?`<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="updateNcStatus('${nc.id}','in-progress')">In Progress</button>` : ''}
+        ${nc.status!=='closed'    ? `<button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="updateNcStatus('${nc.id}','closed')">Close</button>` : ''}
+        <button class="btn btn-danger" style="font-size:11px;padding:5px 10px;margin-left:auto" onclick="deleteNcItem('${nc.id}')">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── SPEED DIAL FAB ──
+function toggleFabMenu() {
+  const items = document.getElementById('fab-items');
+  const main = document.getElementById('fab-main');
+  const backdrop = document.getElementById('fab-backdrop');
+  const isOpen = items.classList.contains('open');
+  if (isOpen) {
+    closeFabMenu();
+  } else {
+    items.classList.add('open');
+    main.classList.add('open');
+    backdrop.classList.add('visible');
+  }
+}
+function closeFabMenu() {
+  document.getElementById('fab-items').classList.remove('open');
+  document.getElementById('fab-main').classList.remove('open');
+  document.getElementById('fab-backdrop').classList.remove('visible');
+}
+function fabAction(type) {
+  closeFabMenu();
+  if (type === 'note') openNoteModal();
+  else if (type === 'reminder') {
+    const dt = new Date(); dt.setHours(dt.getHours() + 1);
+    document.getElementById('rem-datetime').value = dt.toISOString().slice(0,16);
+    openModal('reminder-modal');
+  }
+  else if (type === 'learning') openModal('topic-modal');
+}
+
+// ── START ──
+init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js').catch(() => {});
+}
+</script>
+</body>
+</html>
